@@ -41,3 +41,4 @@ document.getElementById('notify').addEventListener('click',async()=>{if(!('Notif
 function checkAlerts(){const remaining=[];alerts.forEach(a=>{const p=prices[a.id];if(!p){remaining.push(a);return}const hit=a.direction==='above'?p.current_price>=a.target:p.current_price<=a.target;if(hit){const asset=assets.find(x=>x.id===a.id);const msg=`${asset?.symbol||a.id} reached ${fmt(p.current_price)} (target ${fmt(a.target)}).`;toast(msg);if('Notification'in window&&Notification.permission==='granted')new Notification('CryptoPilot price alert',{body:msg});}else remaining.push(a)});if(remaining.length!==alerts.length){alerts=remaining;persist();renderAlerts()}}
 loadPrices();setInterval(loadPrices,60000);
 </script></body></html>
+</script></body></html>
