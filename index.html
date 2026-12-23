@@ -198,4 +198,4 @@ $('notify').addEventListener('click',async()=>{if(!('Notification'in window)){to
 $('language').value=lang;
 $('language').addEventListener('change',e=>{lang=e.target.value;try{localStorage.setItem('cp_language',lang)}catch(x){}statics();renderAll()});
 try{const c=JSON.parse(localStorage.getItem('cp_prices'));if(c&&c.P)P=c.P}catch(e){}initChart();statics();renderAll();load();loadChart();setInterval(()=>{if(editing===null)load()},60000);
-</script><noscript><h1>AlpenCrypto – Crypto Prices in Swiss Francs (CHF)</h1><p>Live prices in CHF for Bitcoin, Ethereum, XRP, SUI, Hedera and Stellar, with portfolio tracking, a watchlist and price alerts. Please enable JavaScript to use AlpenCrypto.</p></noscript></body></html>
+</script><noscript><h1>AlpenCrypto – Crypto Prices in Swiss Francs (CHF)</h1><p>Live prices in CHF for Bitcoin, Ethereum, XRP, SUI, Hedera and Stellar, with portfolio tracking, a watchlist and price alerts. Please enable JavaScript to use AlpenCrypto.</p></noscript><script data-goatcounter="https://alpencrypto.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
