@@ -46,7 +46,7 @@ fr:{tag:'Vos cryptos. Votre contrôle.',eye:'Votre tableau de bord du marché',h
 };
 // Fill in your own links below. Empty url = hidden.
 const LINKS={partners:[{name:'Kraken',url:''},{name:'Bitpanda',url:''},{name:'SwissBorg',url:''}],donate:'https://buymeacoffee.com/gshfnmjnh8y',paypal:'https://paypal.me/PereRisteski'};
-const A=[{id:'bitcoin',s:'BTC',n:'Bitcoin',pp:'btc-bitcoin',kr:'XBTUSD',bn:'BTCUSDT'},{id:'ripple',s:'XRP',n:'XRP',pp:'xrp-xrp',kr:'XRPUSD',bn:'XRPUSDT'},{id:'ethereum',s:'ETH',n:'Ethereum',pp:'eth-ethereum',kr:'ETHUSD',bn:'ETHUSDT'},{id:'sui',s:'SUI',n:'SUI',pp:'sui-sui',kr:'SUIUSD',bn:'SUIUSDT'},{id:'hedera-hashgraph',s:'HBAR',n:'Hedera',pp:'hbar-hedera-hashgraph',kr:'HBARUSD',bn:'HBARUSDT'},{id:'stellar',s:'XLM',n:'Stellar',pp:'xlm-stellar',kr:'XLMUSD',bn:'XLMUSDT'}];
+const A=[{id:'bitcoin',s:'BTC',n:'Bitcoin',pp:'btc-bitcoin',kr:'XBTUSD',bn:'BTCUSDT'},{id:'ripple',s:'XRP',n:'XRP',pp:'xrp-xrp',kr:'XRPUSD',bn:'XRPUSDT'},{id:'ethereum',s:'ETH',n:'Ethereum',pp:'eth-ethereum',kr:'ETHUSD',bn:'ETHUSDT'},{id:'sui',s:'SUI',n:'SUI',pp:'sui-sui',kr:'SUIUSD',bn:'SUIUSDT'},{id:'hedera-hashgraph',s:'HBAR',n:'Hedera',pp:'hbar-hedera-hashgraph',kr:'HBARUSD',bn:'HBARUSDT'},{id:'stellar',s:'XLM',n:'Stellar',pp:'xlm-stellar',kr:'XLMUSD',bn:'XLMUSDT'},{id:'frankencoin',s:'ZCHF',n:'Frankencoin',pp:'zchf-frankencoin',kr:'ZCHFUSD'}];
 // Same localStorage keys as before: cp_holdings, cp_alerts, cp_language (new: cp_watchlist)
 const arr=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:null}catch(e){return null}};
 let lang='en';try{const l=localStorage.getItem('cp_language');if(T[l])lang=l}catch(e){}
@@ -86,7 +86,7 @@ async function fromKraken(){const d=await fetchJ('https://api.kraken.com/0/publi
   if(p>0)out[a.id]={current_price:p*fx,price_change_percentage_24h:o>0?(p/o-1)*100:0}});
  if(!Object.keys(out).length)throw new Error('kraken');return out}
 async function fromBinance(){const fx=fxCached(7*86400000)||await fxRate();
- const d=await fetchJ('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(A.map(a=>a.bn))));
+ const d=await fetchJ('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(A.filter(a=>a.bn).map(a=>a.bn))));
  const out={};(Array.isArray(d)?d:[]).forEach(x=>{const a=A.find(y=>y.bn===x.symbol),p=Number(x.lastPrice);
   if(a&&p>0)out[a.id]={current_price:p*fx,price_change_percentage_24h:Number(x.priceChangePercent)||0}});
  if(!Object.keys(out).length)throw new Error('binance');return out}
@@ -147,7 +147,7 @@ function renderSnap(){const b=$('analysis'),v=A.map(a=>({a,p:P[a.id]})).filter(x
  b.className='';const ch=x=>x.p.price_change_percentage_24h||0,g=v.filter(x=>ch(x)>0).length,l=v.filter(x=>ch(x)<0).length,best=[...v].sort((x,y)=>ch(y)-ch(x))[0];
  b.innerHTML=`<p>${t('s1').replace('{n}',v.length).replace('{g}','<strong>'+g+'</strong>').replace('{l}','<strong>'+l+'</strong>')}</p><p>${t('s2')} <strong>${best.a.s}</strong> (${pc(ch(best))})</p><p class="small">${t('s3')}</p>`}
 
-const COL={bitcoin:'#f7931a',ripple:'#78a9ff',ethereum:'#8c9eff',sui:'#4fc3f7','hedera-hashgraph':'#b39ddb',stellar:'#35c98a'};
+const COL={bitcoin:'#f7931a',ripple:'#78a9ff',ethereum:'#8c9eff',sui:'#4fc3f7','hedera-hashgraph':'#b39ddb',stellar:'#35c98a',frankencoin:'#e30613'};
 function path(v,w,h){const mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1;return v.map((x,i)=>(i/(v.length-1)*w).toFixed(1)+','+(h-(x-mn)/r*(h-4)-2).toFixed(1)).join(' ')}
 function spark(v){if(!v||v.length<2)return'';const up=v[v.length-1]>=v[0];return `<svg class="spark" width="90" height="26" viewBox="0 0 90 26"><polyline fill="none" stroke="${up?'#35c98a':'#ff6b78'}" stroke-width="1.6" points="${path(v,90,26)}"/></svg>`}
 let CH={id:'bitcoin',days:7},cache={};
@@ -156,7 +156,7 @@ async function chartData(id,days){const a=asset(id),fx=fxCached(7*86400000)||awa
    const k=Object.keys(d.result||{}).find(x=>x!=='last'),cut=Date.now()/1000-days*86400,
    v=(k?d.result[k]:[]).filter(x=>x[0]>=cut).map(x=>Number(x[4])*fx);
    if(v.length>1)return v}catch(e){}
-  try{const iv={1:'15m',7:'2h',30:'12h',90:'1d'}[days],lim={1:96,7:84,30:60,90:90}[days],
+  try{if(!a.bn)throw new Error('nobn');const iv={1:'15m',7:'2h',30:'12h',90:'1d'}[days],lim={1:96,7:84,30:60,90:90}[days],
    d=await fetchJ('https://data-api.binance.vision/api/v3/klines?symbol='+a.bn+'&interval='+iv+'&limit='+lim),
    v=(Array.isArray(d)?d:[]).map(x=>Number(x[4])*fx);
    if(v.length>1)return v}catch(e){}}
